@@ -24,7 +24,34 @@
 - `_teachings/` — 课程页（front matter 含 schedule，可挂习题课讲义 PDF）
 - `_data/` — 结构化数据：`cv.yml`（CV 内容）、`socials.yml`（社交账号）、`upcoming_events.yml`（首页近期活动）、`coauthors.yml` 等
 - `_includes/` — 本地覆盖/自建模板（`head.liquid`、`upcoming_events.liquid`、`cv/*.liquid` 都是自建或覆盖的）
-- `assets/pdf/` — PDF 资源（CV、习题课讲义等）
+- `assets/pdf/` — PDF 资源（CV、习题课讲义等；其中 `userCV.pdf` 由私有仓 `userCV` 的 GitHub Actions 自动同步，勿直接手动覆盖）
+
+## 与私有简历仓（userCV）的半自动联动规范
+
+本仓库（`lqmath1824.github.io`）负责**全面展示与个人特色**，独立私有仓库 `/Users/qlgwwww/Desktop/Main-Mathematics/userCV`（主文件 `userCV.tex`）负责**简明扼要、面向投递的 PDF 简历**。
+
+**每次在本仓库新增或修改履历/学术内容时，AI 必须顺手检查是否需要同步更新 `/Users/qlgwwww/Desktop/Main-Mathematics/userCV/userCV.tex`，并严格遵守以下红线（绝不许把 `userCV.tex` 改乱）：**
+
+1. **严禁新增、删除或重命名 `userCV.tex` 现有的大类（`\section*{...}`）与子小节（`\subsection*{...}`）**，严禁改动导言区样式、宏定义、页边距与排版结构。
+2. **必须严格沿用 `userCV.tex` 现有的 LaTeX 格式、日期写法与信息颗粒度**；如某条内容是否该进简历、或某项事实（日期/状态/表述）存在不确定性，**先询问用户，不要擅自改动或编造**。
+3. **不被 `userCV` 收录的内容类型，绝不往 `userCV.tex` 里写入**（如普通参会、普通听讲类讨论班、证书、近期预告、兴趣页面细节等）。
+4. **不要把测试占位符、内部注释或网页专属字段带入 `userCV.tex`**。
+5. **同步更新顶部时间戳**：若修改了 `userCV.tex` 实质内容，需同步更新 `\makecvtitle` 中的 `Updated <Month YYYY>`（如 `Updated December 2026`）。
+6. **PDF 交付链路**：`userCV` 仓库配置了 GitHub Actions（`.github/workflows/sync-pdf.yml`），推送到 `userCV` 的 `main` 分支后会自动编译并推送 `assets/pdf/userCV.pdf` 到本仓库 `master`，触发站点重新部署；**不要手动跨仓拷贝二进制 PDF**（除非用户明确要求本地紧急同步）。
+
+### 内容映射与颗粒度对照表
+
+| 本仓库变动位置 | 是否同步 `userCV.tex` | `userCV.tex` 对应大类与严格格式 | 颗粒度与裁剪规则 |
+| :--- | :--- | :--- | :--- |
+| `_data/cv.yml` → `Education` | **同步** | `\section*{Education}`<br>`\cventry{YYYY -- YYYY}{Degree}{Peking University}{Beijing, China.}{}{}` | 只保留起止年份、学位、学校、城市；不写 `advisor`、`thesis` |
+| `_data/cv.yml` → `Employment` | **按需询问/同步** | `\section*{Employment}`<br>`\cventry{YYYY.M -- YYYY.M}{\small <工作内容摘要>}{<公司/部门>}{<城市>}{}{}` | 用 `\small` 放精简摘要；不放泛称 `position`（如 `Short term intern project`）及内部项目代号（如 `highlights`），纯学术投递需确认是否保留 |
+| `_bibliography/papers.bib` | **同步** | `\section*{Publications \& Preprints}`<br>`\cvlistitem{(with X.Last) Title, \emph{status.}}` | `userCV.tex` 可保留 `in preparation.` 手稿；主站只放已公开预印本/正式论文 |
+| `_data/cv.yml` → `Talks` | **同步** | `\section*{Conference Presentations}`<br>`\cventry{Mon. YYYY}{Conference}{Institution}{City}{Role}{}` | 仅收录有报告/Poster 的会议；月份用英文缩写（如 `Aug. 2026`） |
+| `_data/cv.yml` → `Grants` / `Awards` | **同步** | `\section*{Grants \& Awards}`：<br>`\subsection*{Awards}` 用 `\cvlistitem{Title \hfill Institution, YYYY -- YYYY}`<br>`\subsection*{Grants \& Fellowships}` 用 `\cventry{YYYY-YYYY}{Name}{Funder}{Location.}{}{}` | 与现有条目的机构/时间写法保持一致，不额外加金额 |
+| `_teachings/*.md` | **同步** | `\section*{Teaching}`：<br>按 `role` 归入 `\subsection*{Teaching Assistant with Recitation Sessions}` 或 `\subsection*{Teaching Assistant}`<br>`\cvlistitem{\n  \textit{Course}, University\n  \hfill Mon. YYYY -- Mon. YYYY\n}` | 只写课程名、学校和起止年月；**不写授课教师、课程描述、每周安排或讲义链接** |
+| `_data/cv.yml` → `Seminars & Activities` | **选择性同步** | `\section*{Activities}`<br>`\cvlistitem{\n  Role of \textit{Event}, Institution.\n  \hfill Mon. YYYY\n}` | **只收录 Organizer / President / Visitor 等重要角色**；`Participant` 级讨论班不收录 |
+| `_data/cv.yml` → `Skills` | **同步** | `\section*{Skills}`：`Programming & Tools:` 每项用 `\skill{...}` 包裹；`Languages:` 与 `Interests:` 保持单行纯文本 | 不展开细节 |
+| `Attended_Conferences`、`Certificates`、`Interests` 子页、`_data/upcoming_events.yml`、`_news/`、`_projects/` | **不收录** | — | **绝不写入 `userCV.tex`** |
 
 ## 架构要点（理解用，不影响上述决策）
 
