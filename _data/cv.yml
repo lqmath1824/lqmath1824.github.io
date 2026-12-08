@@ -157,16 +157,16 @@ cv:
         description: road cycling description here
         page: /interests/cycling/
 
-    # Employment: # TEMPLATE — 有实际经历时取消注释并填写
-    #   - company: Institute for Advanced Study (Example)
-    #     position: Visiting Scholar
-    #     location: Princeton, NJ
-    #     start_date: 2027
-    #     end_date: 2028
-    #     summary: Short-term academic visit for collaborative research.
-    #     highlights:
-    #       - "Collaborated with Prof. Example on quantum groups."
-    #     url: ""
+    Employment: 
+      - company: ByteDance Department of Data Service
+        position: Short term intern project
+        location: Beijing
+        start_date: 2026.09
+        end_date: 2026.12
+        summary: High-quality research-level problems & data synthesis related to pure mathematics
+        highlights:
+          - "MAP-verA"
+        url: ""
 
     Grants:
       - name: CAST Young Science and Technology Talent Cultivation Project PhD Program
