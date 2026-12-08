@@ -3,8 +3,13 @@
     <div class="seminar-entry">
       <div class="seminar-date">
         {% if entry.start_date %}
-          {{ entry.start_date | date: "%Y-%m" }}
-          {% if entry.end_date %} — {{ entry.end_date | date: "%Y-%m" }}{% endif %}
+          {% assign start_ym = entry.start_date | date: "%Y-%m" %}
+          {% if entry.end_date %}
+            {% assign end_ym = entry.end_date | date: "%Y-%m" %}
+            {% if start_ym == end_ym %}{{ start_ym }}{% else %}{{ start_ym }} — {{ end_ym }}{% endif %}
+          {% else %}
+            {{ start_ym }}
+          {% endif %}
         {% elsif entry.date %}
           {{ entry.date | date: "%Y-%m" }}
         {% endif %}

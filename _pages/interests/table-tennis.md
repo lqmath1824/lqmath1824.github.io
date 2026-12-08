@@ -7,7 +7,10 @@ description: My table tennis journey — from dormitory matches to club competit
 ---
 
 ## Selected Pictures/Events
-updating
+
+<div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+  <img src="/assets/img/table-tennis/table_tennis_1.jpg" alt="Table Tennis" style="width: 48%; min-width: 280px; border-radius: 6px;">
+</div>
 
 ## 球拍配置
 

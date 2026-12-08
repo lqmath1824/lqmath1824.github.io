@@ -2,7 +2,7 @@
 layout: about
 title: About
 permalink: /
-subtitle: Ph.D. Student in Mathematics, Peking University
+subtitle: Ph.D. Candidate in Mathematics, Peking University
 
 profile:
   align: right
@@ -26,7 +26,7 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-Hi, I am Qiao Li (李乔), a Ph.D. student in the [School of Mathematical Sciences](https://www.math.pku.edu.cn/) at [Peking University](https://www.pku.edu.cn/). My research interests include [**Quantum Algebra**](https://arxiv.org/list/math.QA/recent), [**Representation Theory**](https://arxiv.org/list/math.RT/recent), and [**Mathematical Physics**](https://arxiv.org/list/math-ph/recent).
+Hi, I am Qiao Li (李乔), a Ph.D. candidate in the [School of Mathematical Sciences](https://www.math.pku.edu.cn/) at [Peking University](https://www.pku.edu.cn/). My research interests include [**Quantum Algebra**](https://arxiv.org/list/math.QA/recent), [**Representation Theory**](https://arxiv.org/list/math.RT/recent), and [**Mathematical Physics**](https://arxiv.org/list/math-ph/recent).
 
 I obtained both my B.S. in Pure and Applied Mathematics and B.A. in Chinese Language and Literature from Peking University in 2024. I am currently pursuing my Ph.D. in Pure Mathematics under the supervision of Prof. Xiaomeng Xu.
 

@@ -5,7 +5,7 @@ cv:
   location: Beijing, China
   image: ""
   summary: >-
-    Ph.D. student in pure mathematics at Peking University.
+    Ph.D. candidate in pure mathematics at Peking University.
     Research interests include quantum algebra, representation theory, and mathematical physics.
 
   social_networks:
@@ -93,6 +93,12 @@ cv:
         url: "https://www.bimsa.cn/zh-CN/research_detail/integrablesystemsworkshop.html"
 
     Seminars & Activities:
+      - name: 4th Doctoral Forum of Frontier Mathematics
+        role: Organizer
+        institution: Peking University
+        start_date: 2026-11-05
+        end_date: 2026-11-06
+
       - name: SMS Graduate Union
         role: President
         institution: Peking University
@@ -173,7 +179,7 @@ cv:
         funder: China Association for Science and Technology
         date: 2026
         amount: "" #10,000 CNY
-        duration: "" #2026-2027
+        duration: "" #2026-2028
         url: ""
 
       - name: Hui-Chun Chin and Tsung-Dao Lee Chinese Undergraduate Research Endowment
