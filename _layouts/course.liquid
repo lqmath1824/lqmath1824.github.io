@@ -1,0 +1,386 @@
+---
+layout: default
+---
+{% comment %}
+  Local override for individual course pages (layout: course).
+  Consistent with _includes/courses.liquid styling and CSS variables.
+{% endcomment %}
+
+{% assign has_schedule = false %}
+{% if page.schedule and page.schedule.size > 0 %}
+  {% assign has_schedule = true %}
+{% endif %}
+
+{% assign course_pdfs = 0 %}
+{% if has_schedule %}
+  {% for s in page.schedule %}
+    {% if s.materials %}
+      {% assign course_pdfs = course_pdfs | plus: s.materials.size %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% assign related = nil %}
+{% if page.related_course_id %}
+  {% assign related = site.teachings | where: "course_id", page.related_course_id | first %}
+{% endif %}
+
+<div class="post tc-page">
+  <nav class="tc-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ '/teaching/' | relative_url }}">&larr; All Teaching</a>
+  </nav>
+
+  <header class="post-header tc-page-header">
+    <div class="tc-page-title-row">
+      <h1 class="post-title tc-page-title">{{ page.title }}</h1>
+      {% if page.role %}
+        <span class="tc-badge {% if has_schedule or page.role contains 'Recitation' %}tc-badge-rec{% else %}tc-badge-ta{% endif %}">
+          {% if page.role contains 'Recitation' %}TA w/ Rec{% else %}{{ page.role }}{% endif %}
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="tc-page-meta">
+      {% if page.term or page.year %}<span>{{ page.term }} {{ page.year }}</span>{% endif %}
+      {% if page.instructor %}<span class="tc-sep">&middot;</span><span>{{ page.instructor }}</span>{% endif %}
+      {% if page.textbook %}<span class="tc-sep">&middot;</span><span>{{ page.textbook }}</span>{% endif %}
+      {% if has_schedule %}
+        <span class="tc-sep">&middot;</span>
+        <span>{{ page.schedule.size }} sessions &middot; {{ course_pdfs }} PDFs</span>
+      {% endif %}
+    </div>
+
+    {% if page.description %}
+      <p class="post-description tc-page-desc">{{ page.description }}</p>
+    {% endif %}
+  </header>
+
+  <article class="tc-page-body">
+    {% assign body_text = content | strip %}
+    {% if body_text != "" %}
+      <div class="tc-content">{{ content }}</div>
+    {% endif %}
+
+    {% if page.notes_note %}
+      <div class="tc-callout">{{ page.notes_note }}</div>
+    {% endif %}
+
+    {% if page.highlights and page.highlights.size > 0 %}
+      <div class="tc-highlights">
+        <span class="tc-highlights-label">Quick access</span>
+        {% for hl in page.highlights %}
+          <a class="tc-pill tc-pill-{{ hl.type | default: 'notes' }}" href="{{ hl.url | relative_url }}" target="_blank" rel="noopener noreferrer">
+            {{ hl.name }}{% if hl.pages %} &middot; {{ hl.pages }}p{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if has_schedule %}
+      <section class="tc-schedule-section">
+        <h2 class="tc-section-heading">Recitation Schedule &amp; Materials</h2>
+        <div class="tc-table-wrap">
+          <table class="tc-table">
+            <thead>
+              <tr>
+                <th class="tc-col-date">Session</th>
+                <th class="tc-col-topic">Topic</th>
+                <th class="tc-col-materials">Materials</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for session in page.schedule %}
+                <tr>
+                  <td class="tc-col-date">
+                    <span class="tc-week">#{{ session.week }}</span>
+                    <span class="tc-date">{{ session.date }}</span>
+                  </td>
+                  <td class="tc-col-topic">
+                    <div class="tc-topic-text">{{ session.topic }}</div>
+                    {% if session.note %}
+                      <div class="tc-topic-note">{{ session.note }}</div>
+                    {% endif %}
+                    {% if session.description %}
+                      <div class="tc-topic-note">{{ session.description }}</div>
+                    {% endif %}
+                  </td>
+                  <td class="tc-col-materials">
+                    <div class="tc-material-list">
+                      {% for mat in session.materials %}
+                        {% if mat.url and mat.url != "" %}
+                          <a class="tc-pill tc-pill-{{ mat.type | default: 'notes' }}" href="{{ mat.url | relative_url }}" target="_blank" rel="noopener noreferrer">
+                            {{ mat.name }}{% if mat.pages %} &middot; {{ mat.pages }}p{% endif %}
+                          </a>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="tc-footnote">Course materials are written in Chinese.</p>
+      </section>
+    {% endif %}
+
+    {% if related %}
+      <footer class="tc-related-footer">
+        <a class="tc-link" href="{{ related.url | relative_url }}">
+          {% if related.year < page.year %}Previous edition:{% else %}Updated edition:{% endif %} {{ related.title }} ({{ related.term }} {{ related.year }}) &rarr;
+        </a>
+      </footer>
+    {% endif %}
+  </article>
+</div>
+
+<style>
+  .tc-breadcrumb {
+    margin-bottom: 0.9rem;
+    font-size: 0.88rem;
+  }
+  .tc-breadcrumb a {
+    color: var(--global-text-color-light, #6c757d);
+    text-decoration: none;
+  }
+  .tc-breadcrumb a:hover {
+    color: var(--global-theme-color, #2698ba);
+    text-decoration: underline;
+  }
+  .tc-page-header {
+    margin-bottom: 1.25rem;
+  }
+  .tc-page-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .tc-page-title {
+    margin: 0;
+  }
+  .tc-page-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-page-desc {
+    margin-top: 0.6rem;
+    margin-bottom: 0;
+  }
+  .tc-sep {
+    opacity: 0.55;
+  }
+  .tc-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    padding: 0.28rem 0.58rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tc-badge-rec {
+    color: var(--global-theme-color, #2698ba);
+    border-color: var(--global-theme-color, #2698ba);
+    background: rgba(38, 152, 186, 0.08);
+  }
+  .tc-badge-ta {
+    color: var(--global-text-color-light, #6c757d);
+    border-color: var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.35)));
+    background: rgba(128, 128, 128, 0.06);
+  }
+  .tc-content {
+    line-height: 1.65;
+    margin-bottom: 1rem;
+  }
+  .tc-callout {
+    padding: 0.65rem 0.9rem;
+    margin: 0.9rem 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    border-left: 3px solid var(--global-theme-color, #2698ba);
+    background: var(--global-card-bg-color, rgba(128, 128, 128, 0.04));
+    border-radius: 0 6px 6px 0;
+    color: var(--global-text-color, inherit);
+  }
+  .tc-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 1rem 0 0.25rem 0;
+  }
+  .tc-highlights-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--global-text-color-light, #6c757d);
+    margin-right: 0.15rem;
+  }
+  .tc-schedule-section {
+    margin-top: 1.5rem;
+  }
+  .tc-section-heading {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 0.7rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.25)));
+  }
+  .tc-table-wrap {
+    overflow-x: auto;
+  }
+  .tc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .tc-table th {
+    text-align: left;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--global-text-color-light, #6c757d);
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.28)));
+  }
+  .tc-table td {
+    padding: 0.6rem 0.65rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.16)));
+  }
+  .tc-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .tc-col-date {
+    width: 17%;
+    white-space: nowrap;
+  }
+  .tc-week {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light, #6c757d);
+    margin-right: 0.35rem;
+    min-width: 1.55rem;
+  }
+  .tc-date {
+    font-size: 0.86rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-col-topic {
+    width: 47%;
+  }
+  .tc-topic-text {
+    line-height: 1.45;
+  }
+  .tc-topic-note {
+    margin-top: 0.18rem;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-col-materials {
+    width: 36%;
+  }
+  .tc-material-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .tc-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.58rem;
+    font-size: 0.81rem;
+    line-height: 1.3;
+    border-radius: 5px;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.3)));
+    color: var(--global-text-color, inherit);
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+  .tc-pill:hover {
+    text-decoration: none;
+    border-color: var(--global-theme-color, #2698ba);
+    color: var(--global-theme-color, #2698ba);
+  }
+  .tc-pill-notes {
+    color: var(--global-theme-color, #2698ba);
+    border-color: rgba(38, 152, 186, 0.45);
+    background: rgba(38, 152, 186, 0.06);
+  }
+  .tc-pill-notes:hover {
+    background: rgba(38, 152, 186, 0.14);
+  }
+  .tc-pill-homework {
+    color: var(--global-text-color, inherit);
+    background: rgba(128, 128, 128, 0.05);
+  }
+  .tc-pill-exam {
+    color: #9a5b00;
+    border-color: rgba(180, 110, 0, 0.45);
+    background: rgba(180, 110, 0, 0.08);
+  }
+  html[data-theme="dark"] .tc-pill-exam {
+    color: #f0b866;
+    border-color: rgba(240, 184, 102, 0.45);
+    background: rgba(240, 184, 102, 0.1);
+  }
+  .tc-footnote {
+    margin-top: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-related-footer {
+    margin-top: 1.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.22)));
+    font-size: 0.9rem;
+  }
+  .tc-link {
+    color: var(--global-theme-color, #2698ba);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .tc-link:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 640px) {
+    .tc-table thead {
+      display: none;
+    }
+    .tc-table,
+    .tc-table tbody,
+    .tc-table tr,
+    .tc-table td {
+      display: block;
+      width: 100%;
+    }
+    .tc-table tr {
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.18)));
+    }
+    .tc-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    .tc-table td {
+      padding: 0.15rem 0;
+      border-bottom: none;
+    }
+    .tc-col-date,
+    .tc-col-topic,
+    .tc-col-materials {
+      width: 100%;
+    }
+  }
+</style>

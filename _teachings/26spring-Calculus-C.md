@@ -1,6 +1,6 @@
 ---
 layout: course
-title: "Calculus C(II) (TA)"
+title: "Calculus C(II)"
 description: Teaching Assistant responsible for grading assignments and homework help.
 instructor: Prof. 王超
 role: TA

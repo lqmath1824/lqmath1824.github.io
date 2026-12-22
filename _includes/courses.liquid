@@ -1,0 +1,530 @@
+{% comment %}
+  Local override for /teaching/ overview page.
+  - Dynamic summary stats computed from site.teachings
+  - Explicit reverse chronological sort: year DESC, then Fall > Summer > Spring > Winter
+  - Latest course with recitation schedule is expanded inline; earlier recitation courses show summary + standalone page link
+  - Grading-only TA courses render inline without dead-end subpage links
+  - Scoped styles using al-folio --global-* CSS variables for light/dark parity
+{% endcomment %}
+
+{% assign total_courses = 0 %}
+{% assign total_rec = 0 %}
+{% assign total_sessions = 0 %}
+{% assign total_pdfs = 0 %}
+{% assign years_csv = "" %}
+
+{% for c in site.teachings %}
+  {% if c.course_id and c.year %}
+    {% assign total_courses = total_courses | plus: 1 %}
+    {% assign yr_str = c.year | append: "" %}
+    {% assign yr_token = "|" | append: yr_str | append: "|" %}
+    {% unless years_csv contains yr_token %}
+      {% assign years_csv = years_csv | append: yr_token %}
+    {% endunless %}
+    {% if c.schedule and c.schedule.size > 0 %}
+      {% assign total_rec = total_rec | plus: 1 %}
+      {% assign total_sessions = total_sessions | plus: c.schedule.size %}
+      {% for s in c.schedule %}
+        {% if s.materials %}
+          {% assign total_pdfs = total_pdfs | plus: s.materials.size %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+
+{% assign sorted_years = years_csv | split: "|" | uniq | sort | reverse %}
+{% assign term_order = "Fall,Summer,Spring,Winter" | split: "," %}
+{% assign featured_shown = false %}
+
+<div class="tc-overview">
+  <p class="tc-intro">
+    Teaching assistant experiences at Peking University. Courses badged <strong>TA w/ Rec</strong> include biweekly problem-solving sessions with supplementary notes; <strong>TA</strong> courses involve grading, office hours, or project supervision. Certified with the <em>Teaching Assistant Certificate for Higher Education</em> (PKU, 2025).
+  </p>
+
+  <div class="tc-stats" aria-label="Teaching summary">
+    <span><strong>{{ total_courses }}</strong> courses</span>
+    <span class="tc-sep">&middot;</span>
+    <span><strong>{{ total_rec }}</strong> with recitation</span>
+    <span class="tc-sep">&middot;</span>
+    <span><strong>{{ total_sessions }}</strong> sessions</span>
+    <span class="tc-sep">&middot;</span>
+    <span><strong>{{ total_pdfs }}</strong> PDFs</span>
+  </div>
+
+  {% for yr_str in sorted_years %}
+    {% if yr_str != "" %}
+      {% assign yr_num = yr_str | plus: 0 %}
+      <section class="tc-year-group">
+        <h2 class="tc-year-heading">{{ yr_str }}</h2>
+
+        {% for term_name in term_order %}
+          {% assign term_courses = site.teachings | where: "year", yr_num | where: "term", term_name %}
+          {% for course in term_courses %}
+            {% if course.course_id %}
+              {% assign has_schedule = false %}
+              {% if course.schedule and course.schedule.size > 0 %}
+                {% assign has_schedule = true %}
+              {% endif %}
+
+              {% assign course_pdfs = 0 %}
+              {% if has_schedule %}
+                {% for s in course.schedule %}
+                  {% if s.materials %}
+                    {% assign course_pdfs = course_pdfs | plus: s.materials.size %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+
+              {% assign related = nil %}
+              {% if course.related_course_id %}
+                {% assign related = site.teachings | where: "course_id", course.related_course_id | first %}
+              {% endif %}
+
+              {% if has_schedule %}
+                <article class="tc-card {% unless featured_shown %}tc-card-featured{% endunless %}">
+                  <div class="tc-card-header">
+                    <div class="tc-title-row">
+                      <h3 class="tc-course-title">
+                        <a href="{{ course.url | relative_url }}">{{ course.title }}</a>
+                      </h3>
+                      <span class="tc-badge tc-badge-rec">TA w/ Rec</span>
+                    </div>
+                    <span class="tc-term">{{ course.term }} {{ course.year }}</span>
+                  </div>
+
+                  <div class="tc-meta">
+                    {% if course.instructor %}<span>{{ course.instructor }}</span>{% endif %}
+                    {% if course.textbook %}<span class="tc-sep">&middot;</span><span>{{ course.textbook }}</span>{% endif %}
+                    <span class="tc-sep">&middot;</span>
+                    <span>{{ course.schedule.size }} sessions &middot; {{ course_pdfs }} PDFs</span>
+                  </div>
+
+                  {% unless featured_shown %}
+                    {% assign featured_shown = true %}
+                    {% if course.notes_note %}
+                      <p class="tc-note">{{ course.notes_note }}</p>
+                    {% endif %}
+
+                    {% if course.highlights and course.highlights.size > 0 %}
+                      <div class="tc-highlights">
+                        <span class="tc-highlights-label">Quick access</span>
+                        {% for hl in course.highlights %}
+                          <a class="tc-pill tc-pill-{{ hl.type | default: 'notes' }}" href="{{ hl.url | relative_url }}" target="_blank" rel="noopener noreferrer">
+                            {{ hl.name }}{% if hl.pages %} &middot; {{ hl.pages }}p{% endif %}
+                          </a>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+
+                    <div class="tc-table-wrap">
+                      <table class="tc-table">
+                        <thead>
+                          <tr>
+                            <th class="tc-col-date">Session</th>
+                            <th class="tc-col-topic">Topic</th>
+                            <th class="tc-col-materials">Materials</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {% for session in course.schedule %}
+                            <tr>
+                              <td class="tc-col-date">
+                                <span class="tc-week">#{{ session.week }}</span>
+                                <span class="tc-date">{{ session.date }}</span>
+                              </td>
+                              <td class="tc-col-topic">
+                                <div class="tc-topic-text">{{ session.topic }}</div>
+                                {% if session.note %}
+                                  <div class="tc-topic-note">{{ session.note }}</div>
+                                {% endif %}
+                              </td>
+                              <td class="tc-col-materials">
+                                <div class="tc-material-list">
+                                  {% for mat in session.materials %}
+                                    {% if mat.url and mat.url != "" %}
+                                      <a class="tc-pill tc-pill-{{ mat.type | default: 'notes' }}" href="{{ mat.url | relative_url }}" target="_blank" rel="noopener noreferrer">
+                                        {{ mat.name }}{% if mat.pages %} &middot; {{ mat.pages }}p{% endif %}
+                                      </a>
+                                    {% endif %}
+                                  {% endfor %}
+                                </div>
+                              </td>
+                            </tr>
+                          {% endfor %}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="tc-card-footer">
+                      <a class="tc-link" href="{{ course.url | relative_url }}">Standalone course page &rarr;</a>
+                      {% if related %}
+                        <a class="tc-link tc-link-muted" href="{{ related.url | relative_url }}">
+                          {% if related.year < course.year %}Previous edition:{% else %}Updated edition:{% endif %} {{ related.term }} {{ related.year }} &rarr;
+                        </a>
+                      {% endif %}
+                    </div>
+                  {% else %}
+                    {% if course.notes_note %}
+                      <p class="tc-note tc-note-compact">{{ course.notes_note }}</p>
+                    {% endif %}
+                    <div class="tc-card-footer tc-card-footer-compact">
+                      <a class="tc-link" href="{{ course.url | relative_url }}">View {{ course.schedule.size }} sessions &amp; materials &rarr;</a>
+                      {% if related %}
+                        <a class="tc-link tc-link-muted" href="{{ related.url | relative_url }}">
+                          {% if related.year < course.year %}Previous edition:{% else %}Updated edition:{% endif %} {{ related.term }} {{ related.year }} &rarr;
+                        </a>
+                      {% endif %}
+                    </div>
+                  {% endunless %}
+                </article>
+              {% else %}
+                <article class="tc-compact">
+                  <div class="tc-card-header">
+                    <div class="tc-title-row">
+                      <h3 class="tc-course-title">{{ course.title }}</h3>
+                      <span class="tc-badge tc-badge-ta">TA</span>
+                    </div>
+                    <span class="tc-term">{{ course.term }} {{ course.year }}</span>
+                  </div>
+                  <div class="tc-meta">
+                    {% if course.instructor %}<span>{{ course.instructor }}</span>{% endif %}
+                  </div>
+                  {% assign body_text = course.content | strip %}
+                  {% if body_text != "" %}
+                    <div class="tc-compact-desc">{{ body_text | markdownify }}</div>
+                  {% elsif course.description %}
+                    <p class="tc-compact-desc">{{ course.description }}</p>
+                  {% endif %}
+                </article>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </section>
+    {% endif %}
+  {% endfor %}
+
+  <p class="tc-footnote">
+    Recitation notes and problem sheets are written in Chinese.
+  </p>
+</div>
+
+<style>
+  .tc-overview {
+    margin-top: 0.5rem;
+  }
+  .tc-intro {
+    margin-bottom: 0.9rem;
+    line-height: 1.65;
+  }
+  .tc-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--global-text-color-light, #6c757d);
+    border: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.25)));
+    border-radius: 6px;
+    background: var(--global-card-bg-color, rgba(128, 128, 128, 0.04));
+  }
+  .tc-stats strong {
+    color: var(--global-text-color, inherit);
+    font-weight: 600;
+  }
+  .tc-sep {
+    opacity: 0.55;
+  }
+  .tc-year-group {
+    margin-bottom: 2rem;
+  }
+  .tc-year-heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 0.85rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.25)));
+    color: var(--global-text-color, inherit);
+  }
+  .tc-card {
+    border: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.25)));
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.9rem;
+    background: var(--global-card-bg-color, transparent);
+  }
+  .tc-card-featured {
+    border-left: 3px solid var(--global-theme-color, #2698ba);
+  }
+  .tc-compact {
+    padding: 0.7rem 1.2rem;
+    margin-bottom: 0.7rem;
+    border-left: 2px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.28)));
+  }
+  .tc-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .tc-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .tc-course-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .tc-course-title a {
+    color: var(--global-text-color, inherit);
+    text-decoration: none;
+  }
+  .tc-course-title a:hover {
+    color: var(--global-theme-color, #2698ba);
+    text-decoration: underline;
+  }
+  .tc-term {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light, #6c757d);
+    white-space: nowrap;
+  }
+  .tc-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    padding: 0.24rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tc-badge-rec {
+    color: var(--global-theme-color, #2698ba);
+    border-color: var(--global-theme-color, #2698ba);
+    background: rgba(38, 152, 186, 0.08);
+  }
+  .tc-badge-ta {
+    color: var(--global-text-color-light, #6c757d);
+    border-color: var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.35)));
+    background: rgba(128, 128, 128, 0.06);
+  }
+  .tc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+    font-size: 0.87rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-note {
+    margin: 0.65rem 0 0 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-note-compact {
+    margin-top: 0.4rem;
+  }
+  .tc-compact-desc {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-compact-desc p:last-child {
+    margin-bottom: 0;
+  }
+  .tc-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+  }
+  .tc-highlights-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--global-text-color-light, #6c757d);
+    margin-right: 0.15rem;
+  }
+  .tc-table-wrap {
+    margin-top: 0.85rem;
+    overflow-x: auto;
+  }
+  .tc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .tc-table th {
+    text-align: left;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--global-text-color-light, #6c757d);
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.28)));
+  }
+  .tc-table td {
+    padding: 0.55rem 0.6rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.16)));
+  }
+  .tc-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .tc-col-date {
+    width: 17%;
+    white-space: nowrap;
+  }
+  .tc-week {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--global-text-color-light, #6c757d);
+    margin-right: 0.35rem;
+    min-width: 1.55rem;
+  }
+  .tc-date {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-col-topic {
+    width: 47%;
+  }
+  .tc-topic-text {
+    line-height: 1.45;
+  }
+  .tc-topic-note {
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  .tc-col-materials {
+    width: 36%;
+  }
+  .tc-material-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .tc-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    border-radius: 5px;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.3)));
+    color: var(--global-text-color, inherit);
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+  .tc-pill:hover {
+    text-decoration: none;
+    border-color: var(--global-theme-color, #2698ba);
+    color: var(--global-theme-color, #2698ba);
+  }
+  .tc-pill-notes {
+    color: var(--global-theme-color, #2698ba);
+    border-color: rgba(38, 152, 186, 0.45);
+    background: rgba(38, 152, 186, 0.06);
+  }
+  .tc-pill-notes:hover {
+    background: rgba(38, 152, 186, 0.14);
+  }
+  .tc-pill-homework {
+    color: var(--global-text-color, inherit);
+    background: rgba(128, 128, 128, 0.05);
+  }
+  .tc-pill-exam {
+    color: #9a5b00;
+    border-color: rgba(180, 110, 0, 0.45);
+    background: rgba(180, 110, 0, 0.08);
+  }
+  html[data-theme="dark"] .tc-pill-exam {
+    color: #f0b866;
+    border-color: rgba(240, 184, 102, 0.45);
+    background: rgba(240, 184, 102, 0.1);
+  }
+  .tc-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.85rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.18)));
+    font-size: 0.86rem;
+  }
+  .tc-card-footer-compact {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+  }
+  .tc-link {
+    color: var(--global-theme-color, #2698ba);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .tc-link:hover {
+    text-decoration: underline;
+  }
+  .tc-link-muted {
+    color: var(--global-text-color-light, #6c757d);
+    font-weight: 400;
+  }
+  .tc-footnote {
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--global-text-color-light, #6c757d);
+  }
+  @media (max-width: 640px) {
+    .tc-card {
+      padding: 0.85rem 0.9rem;
+    }
+    .tc-compact {
+      padding: 0.65rem 0.9rem;
+    }
+    .tc-table thead {
+      display: none;
+    }
+    .tc-table,
+    .tc-table tbody,
+    .tc-table tr,
+    .tc-table td {
+      display: block;
+      width: 100%;
+    }
+    .tc-table tr {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.18)));
+    }
+    .tc-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    .tc-table td {
+      padding: 0.15rem 0;
+      border-bottom: none;
+    }
+    .tc-col-date,
+    .tc-col-topic,
+    .tc-col-materials {
+      width: 100%;
+    }
+  }
+</style>

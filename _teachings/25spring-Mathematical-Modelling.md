@@ -1,6 +1,6 @@
 ---
 layout: course
-title: "Mathematical Modelling (TA)"
+title: "Mathematical Modelling"
 description: Teaching Assistant responsible for grading assignments and homework help.
 instructor: Prof. 李若
 role: TA
