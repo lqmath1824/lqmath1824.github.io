@@ -50,8 +50,7 @@ schedule:
 
   - week: 4
     date: Oct. 26
-    topic: 习题课4
-    note: 仅第二至四部分（沿用上次梳理）
+    topic: 沿用上次梳理
     materials:
       - name: 讲义
         type: notes
@@ -104,7 +103,6 @@ schedule:
   - week: 8
     date: Dec. 21
     topic: 期末模拟与讲评
-    note: 讲义含模拟卷、讲评及 HW08 答案
     materials:
       - name: 讲义
         type: notes
