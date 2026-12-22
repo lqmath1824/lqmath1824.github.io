@@ -20,11 +20,6 @@ layout: default
   {% endfor %}
 {% endif %}
 
-{% assign related = nil %}
-{% if page.related_course_id %}
-  {% assign related = site.teachings | where: "course_id", page.related_course_id | first %}
-{% endif %}
-
 <div class="post tc-page">
   <nav class="tc-breadcrumb" aria-label="Breadcrumb">
     <a href="{{ '/teaching/' | relative_url }}">&larr; All Teaching</a>
@@ -56,26 +51,6 @@ layout: default
   </header>
 
   <article class="tc-page-body">
-    {% assign body_text = content | strip %}
-    {% if body_text != "" %}
-      <div class="tc-content">{{ content }}</div>
-    {% endif %}
-
-    {% if page.notes_note %}
-      <div class="tc-callout">{{ page.notes_note }}</div>
-    {% endif %}
-
-    {% if page.highlights and page.highlights.size > 0 %}
-      <div class="tc-highlights">
-        <span class="tc-highlights-label">Quick access</span>
-        {% for hl in page.highlights %}
-          <a class="tc-pill tc-pill-{{ hl.type | default: 'notes' }}" href="{{ hl.url | relative_url }}" target="_blank" rel="noopener noreferrer">
-            {{ hl.name }}{% if hl.pages %} &middot; {{ hl.pages }}p{% endif %}
-          </a>
-        {% endfor %}
-      </div>
-    {% endif %}
-
     {% if has_schedule %}
       <section class="tc-schedule-section">
         <h2 class="tc-section-heading">Recitation Schedule &amp; Materials</h2>
@@ -120,16 +95,7 @@ layout: default
             </tbody>
           </table>
         </div>
-        <p class="tc-footnote">Course materials are written in Chinese.</p>
       </section>
-    {% endif %}
-
-    {% if related %}
-      <footer class="tc-related-footer">
-        <a class="tc-link" href="{{ related.url | relative_url }}">
-          {% if related.year < page.year %}Previous edition:{% else %}Updated edition:{% endif %} {{ related.title }} ({{ related.term }} {{ related.year }}) &rarr;
-        </a>
-      </footer>
     {% endif %}
   </article>
 </div>
@@ -195,35 +161,6 @@ layout: default
     color: var(--global-text-color-light, #6c757d);
     border-color: var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.35)));
     background: rgba(128, 128, 128, 0.06);
-  }
-  .tc-content {
-    line-height: 1.65;
-    margin-bottom: 1rem;
-  }
-  .tc-callout {
-    padding: 0.65rem 0.9rem;
-    margin: 0.9rem 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    border-left: 3px solid var(--global-theme-color, #2698ba);
-    background: var(--global-card-bg-color, rgba(128, 128, 128, 0.04));
-    border-radius: 0 6px 6px 0;
-    color: var(--global-text-color, inherit);
-  }
-  .tc-highlights {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-    margin: 1rem 0 0.25rem 0;
-  }
-  .tc-highlights-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--global-text-color-light, #6c757d);
-    margin-right: 0.15rem;
   }
   .tc-schedule-section {
     margin-top: 1.5rem;
@@ -335,25 +272,6 @@ layout: default
     color: #f0b866;
     border-color: rgba(240, 184, 102, 0.45);
     background: rgba(240, 184, 102, 0.1);
-  }
-  .tc-footnote {
-    margin-top: 0.75rem;
-    font-size: 0.82rem;
-    color: var(--global-text-color-light, #6c757d);
-  }
-  .tc-related-footer {
-    margin-top: 1.75rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--global-divider-color, var(--global-border-color, rgba(128, 128, 128, 0.22)));
-    font-size: 0.9rem;
-  }
-  .tc-link {
-    color: var(--global-theme-color, #2698ba);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .tc-link:hover {
-    text-decoration: underline;
   }
   @media (max-width: 640px) {
     .tc-table thead {

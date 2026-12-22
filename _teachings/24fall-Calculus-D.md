@@ -63,4 +63,3 @@ schedule:
         url: /assets/pdf/Recitation_Notes/Calculus_24-25-1/241224-多元函数+邻域等价.pdf
 ---
 
-As a TA with recitation duties, I conducted recitation sessions every two weeks for Calculus D. The two-hour sessions covered frequent mistakes in homework, supplementary problems and examples, and extended theory/exercises.

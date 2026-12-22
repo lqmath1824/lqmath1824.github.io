@@ -8,8 +8,6 @@ year: 2025
 term: Fall
 course_id: linear-algebra-b
 textbook: 丘维声《简明线性代数》
-related_course_id: linear-algebra-b-26
-notes_note: 第 5–8 次讲义为手写整理版；第 8 次另附 2023–2024 期末真题讲解。
 schedule:
   - week: 1
     date: Sep. 15
@@ -88,4 +86,3 @@ schedule:
         url: /assets/pdf/Recitation_Notes/Linear_Algebra_25-26-1/习题课准备251222.pdf
 ---
 
-As a TA with recitation duties, I conducted recitation sessions every two weeks for Linear Algebra B. The two-hour sessions covered frequent mistakes in homework, supplementary problems and examples, and extended theory/exercises.

@@ -8,17 +8,6 @@ year: 2026
 term: Fall
 course_id: linear-algebra-b-26
 textbook: 丘维声《简明线性代数》
-related_course_id: linear-algebra-b
-notes_note: 每份讲义文末已附对应作业参考答案，无需单独下载。
-highlights:
-  - name: 期末模拟卷 (S08)
-    url: /assets/pdf/Recitation_Notes/Linear_Algebra_26-27-1/S08_期末模拟卷_v4.pdf
-    type: exam
-    pages: 2
-  - name: 阶段性串讲 (S06)
-    url: /assets/pdf/Recitation_Notes/Linear_Algebra_26-27-1/S06_讲义_v4.pdf
-    type: notes
-    pages: 11
 schedule:
   - week: 1
     date: Sep. 14
@@ -131,4 +120,3 @@ schedule:
         url: /assets/pdf/Recitation_Notes/Linear_Algebra_26-27-1/S08_期末模拟卷_v4.pdf
 ---
 
-As a TA with recitation duties, I conducted recitation sessions every two weeks for Linear Algebra B. The two-hour sessions covered frequent mistakes in homework, supplementary problems and examples, and extended theory/exercises. Each recitation PDF includes the corresponding homework solutions as an appendix.
