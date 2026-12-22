@@ -1,4 +1,0 @@
-User-agent: *
-Disallow: /previews/
-
-Sitemap: https://lqmath1824.github.io/previews/update_linear_algebra_exercises/sitemap.xml
