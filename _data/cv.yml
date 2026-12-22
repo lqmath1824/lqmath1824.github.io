@@ -93,6 +93,12 @@ cv:
         url: "https://www.bimsa.cn/zh-CN/research_detail/integrablesystemsworkshop.html"
 
     Seminars & Activities:
+      - name: CAST Program on Embodied Intelligence
+        role: Participant
+        institution: Zhejiang University
+        start_date: 2026-12-13
+        end_date: 2026-12-20
+
       - name: 4th Doctoral Forum of Frontier Mathematics
         role: Organizer
         institution: Peking University
