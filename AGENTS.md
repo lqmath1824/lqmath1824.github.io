@@ -23,7 +23,8 @@
 - `_news/` — 新闻条目（每条一个 md）
 - `_teachings/` — 课程页（front matter 含 schedule，可挂习题课讲义 PDF）
 - `_data/` — 结构化数据：`cv.yml`（CV 内容）、`socials.yml`（社交账号）、`upcoming_events.yml`（首页近期活动）、`coauthors.yml` 等
-- `_includes/` — 本地覆盖/自建模板（`head.liquid`、`upcoming_events.liquid`、`cv/*.liquid` 都是自建或覆盖的）
+- `_includes/` — 本地覆盖/自建模板（`head.liquid`、`upcoming_events.liquid`、`courses.liquid`、`cv/*.liquid` 都是自建或覆盖的）
+- `_layouts/` — 本地覆盖布局（如 `course.liquid`）
 - `assets/pdf/` — PDF 资源（CV、习题课讲义等；其中 `userCV.pdf` 由私有仓 `userCV` 的 GitHub Actions 自动同步，勿直接手动覆盖）
 
 ## 与私有简历仓（userCV）的半自动联动规范
@@ -53,11 +54,26 @@
 | `_data/cv.yml` → `Skills` | **同步** | `\section*{Skills}`：`Programming & Tools:` 每项用 `\skill{...}` 包裹；`Languages:` 与 `Interests:` 保持单行纯文本 | 不展开细节 |
 | `Attended_Conferences`、`Certificates`、`Interests` 子页、`_data/upcoming_events.yml`、`_news/`、`_projects/` | **不收录** | — | **绝不写入 `userCV.tex`** |
 
+## 分支预览与部署工作流
+
+- **正式部署（`.github/workflows/deploy.yml`）**：push 到 `master` / `main` 时构建 `_site` 并发布到 `gh-pages` 根目录 `/`。已配置 `concurrency: gh-pages-deploy` 和 `clean-exclude: previews/`，避免与预览部署并发冲突或误删仍在预览的分支目录。
+- **分支预览（`.github/workflows/preview.yml`）**：push 到除 `master` / `main` / `gh-pages` 外的任意分支（且命中站点文件路径）或手动 `workflow_dispatch` 时触发，使用 `--baseurl "/previews/<slug>"` 构建并发布到 `gh-pages/previews/<slug>/`（`clean: true` 仅清理该子目录），同时在 Actions 运行页的 **Summary** 中输出可点击的首页与 `/teaching/` 预览链接（`https://lqmath1824.github.io/previews/<slug>/`）。
+- **预览清理（`.github/workflows/preview-cleanup.yml`）**：删除远端分支时自动移除 `gh-pages` 上对应的 `previews/<slug>/`（仅在该 workflow 已合入默认分支 `master` 后生效）。
+- **标准流程**：
+  1. 在工作分支/worktree 提交改动后执行 `git push -u origin <branch>`；
+  2. 等待 `Deploy branch preview` 完成，打开 Actions Summary 里的预览链接确认效果；
+  3. 确认可行后将分支合入 `master` 并推送（自动更新正式站 `/`）；
+  4. 执行 `git push origin --delete <branch>` 删除远端预览分支（自动清理 `previews/<slug>/`）。
+- **注意事项**：
+  - GitHub Pages 站点发布大小硬上限 **1 GB**，预览会多占一份 `_site`（含 PDF），用完及时删分支即可；
+  - 预览地址知道 URL 即可公开访问，`robots.txt` 中 `Disallow: /previews/` 仅阻止搜索引擎抓取，不是访问密码；
+  - 在 `deploy.yml` 的 `clean-exclude: previews/` 首次合入 `master` 之前，若 `master` 触发部署（如 `userCV` 自动同步 PDF），会临时清掉 `gh-pages` 上的预览产物（不影响分支源码）；合入后不再发生。
+
 ## 架构要点（理解用，不影响上述决策）
 
-- 运行时逻辑在 `al_folio_core` 等 gem 里；本仓库通过本地 `_includes/` shadow 覆盖来定制渲染，这是仓库已确立的做法。
+- 运行时逻辑在 `al_folio_core` 等 gem 里；本仓库通过本地 `_includes/`、`_layouts/` shadow 覆盖来定制渲染，这是仓库已确立的做法。
 - 功能开关在 `_config.yml`：`search_enabled`、`enable_math`、`enable_darkmode`、`enable_masonry` 等。
-- 部署：push 到 `master` → `.github/workflows/deploy.yml` 构建 `_site` 并发布。更新站点 = 改文件 → commit → push。
+- 部署：详见上方「分支预览与部署工作流」。
 
 ### al-folio v1 渲染机制速查（原 CLAUDE.md 保留内容，做高级改动时有用）
 
