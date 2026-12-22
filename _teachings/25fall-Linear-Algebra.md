@@ -48,7 +48,6 @@ schedule:
   - week: 5
     date: Nov. 10
     topic: 矩阵乘法、秩与矩阵指数
-    note: 手写
     materials:
       - name: 讲义
         type: notes
@@ -58,7 +57,6 @@ schedule:
   - week: 6
     date: Nov. 24
     topic: 矩阵标准形：相抵、相似与合同
-    note: 手写
     materials:
       - name: 讲义
         type: notes
@@ -68,7 +66,6 @@ schedule:
   - week: 7
     date: Dec. 8
     topic: 对角化、合同与正定矩阵开方
-    note: 手写
     materials:
       - name: 讲义
         type: notes
@@ -77,8 +74,7 @@ schedule:
 
   - week: 8
     date: Dec. 22
-    topic: 习题课8
-    note: 手写 · 作业讲评与往年期末真题
+    topic: 作业讲评与往年期末真题
     materials:
       - name: 讲义
         type: notes
