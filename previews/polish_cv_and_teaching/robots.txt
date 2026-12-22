@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /previews/
+
+Sitemap: https://lqmath1824.github.io/previews/polish_cv_and_teaching/sitemap.xml
